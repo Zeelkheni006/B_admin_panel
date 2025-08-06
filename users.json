@@ -1,0 +1,14 @@
+{
+  "admin": {
+    "secret": "VMRTT24MJKK6FIBX6H3TISAEKA4DMMRQ",
+    "enabled": true
+  },
+  "zeelkheni2": {
+    "secret": "ZIBDLVXAJO7AZAAUNQ4HR6OGBGHEZN3R",
+    "enabled": true
+  },
+  "TestUsername": {
+    "secret": "QALZV3CSB7CJKVZSIV3GXC3O6YM5D6CC",
+    "enabled": true
+  }
+}
