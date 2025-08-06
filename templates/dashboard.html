@@ -451,14 +451,14 @@
 
         // Keep your existing API
         async function fetchUserData() {
-            const response = await fetch('https://info.phoniximpex.com/iap-data');
+            const response = await fetch('https://b.phoniximpex.com/iap-data');
             const data = await response.json();
             return data;
         }
 
         // Add new API for delete requests
         async function fetchDeleteRequestsData() {
-            const response = await fetch('http://127.0.0.1:5000/deleted-users');
+            const response = await fetch('https://b.phoniximpex.com/deleted-users');
             const data = await response.json();
             return data;
         }
