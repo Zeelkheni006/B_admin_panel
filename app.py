@@ -1,9 +1,10 @@
 from flask import Flask, render_template, request, redirect, session, url_for, jsonify
-import pyotp, qrcode, json, os, base64, firebase_admin
+import pyotp, qrcode, json, os, base64, firebase_admin, pytz
 from io import BytesIO
 from functools import wraps
 from flask_cors import CORS
 from firebase_admin import credentials, firestore, auth 
+from datetime import datetime
 
 app = Flask(__name__)
 app.secret_key = "super-secret-key"  # Change this
@@ -212,10 +213,61 @@ def get_deleted_users():
             'disabled': is_disabled,  # ✅ This shows if user is disabled
             'deleteAccount': delete_data
         }
-
     return jsonify(result)
 
+from firebase_admin import auth
+from flask import jsonify, request
+from google.cloud import firestore
+from datetime import datetime
+import pytz
 
+@app.route("/top-users", methods=["GET"])
+def get_top_users():
+    try:
+        # Get query parameter "limit"
+        limit = request.args.get("limit", default=10, type=int)
+
+        # Fetch top X users by btcBalance
+        users_ref = db.collection("users").order_by(
+            "btcBalance", direction=firestore.Query.DESCENDING
+        ).limit(limit)
+        docs = users_ref.stream()
+
+        result = []
+        for doc in docs:
+            data = doc.to_dict()
+
+            # Format createdAt
+            created_at = data.get("createdAt")
+            formatted_date = None
+            if isinstance(created_at, datetime):
+                # Convert to local timezone (Asia/Kolkata)
+                local_tz = pytz.timezone("Asia/Kolkata")
+                created_at = created_at.astimezone(local_tz)
+                formatted_date = created_at.strftime("%b %d, %Y %I:%M %p")
+
+            # Check if user is disabled from Firebase Authentication
+            try:
+                user_record = auth.get_user(doc.id)
+                is_disabled = user_record.disabled
+            except auth.UserNotFoundError:
+                is_disabled = None  # or True if you want to treat not-found as disabled
+
+            user_info = {
+                "uid": doc.id,
+                "email": data.get("email"),
+                "btcBalance": data.get("btcBalance"),
+                "coinBalance": data.get("coinBalance"),
+                "createdAt": formatted_date,
+                "is_disabled": is_disabled
+            }
+
+            result.append(user_info)
+
+        return jsonify({"success": True, "users": result}), 200
+
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
 
 if __name__ == '__main__':
     app.run(debug=True)
